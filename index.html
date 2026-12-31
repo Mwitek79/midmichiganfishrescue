@@ -6,6 +6,11 @@
 .donation-panel{display:grid;grid-template-columns:1fr minmax(210px,280px);gap:32px;align-items:center;background:#e0f1e7;border:1px solid #c6e1d1;border-radius:14px;padding:32px}.donation-panel h2{margin-bottom:12px}.donation-link{display:inline-flex;align-items:center;gap:8px;background:#007b32;color:white;text-decoration:none;font-size:17px;font-weight:750;padding:13px 20px;border-radius:8px;margin:12px 0}.donation-handle{font-weight:700;color:#165c35}.qr-card{background:white;border:1px solid #c6e1d1;border-radius:10px;padding:14px;text-align:center}.qr-card img{display:block;width:100%;max-width:220px;height:auto;margin:0 auto}.qr-card p{font-size:14px;margin:0;color:#526e70}@media(max-width:620px){.donation-panel{grid-template-columns:1fr;padding:21px;gap:18px}.qr-card{max-width:260px;width:100%;justify-self:center}}
 .cam-link{display:block;color:inherit;text-decoration:none;cursor:zoom-in}.cam-link:focus-visible{outline:3px solid #41d6ce;outline-offset:-4px}.cam-link:hover .cam-info{background:#1a424b}.cam-info{flex-wrap:wrap;gap:8px}.cam-open{width:100%;color:#bde9e4;font-size:14px;font-weight:650}.camera-viewer{background:#061c23;color:white;border:1px solid #34595e;border-radius:12px;width:min(960px,96vw);max-width:96vw;max-height:96dvh;padding:0;overflow:auto}.camera-viewer::backdrop{background:rgba(0,12,16,.9)}.viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;flex-wrap:wrap}.viewer-bar h2{margin:0;font-size:clamp(18px,3vw,25px);letter-spacing:0}.viewer-actions{display:flex;gap:8px}.viewer-actions button{font:inherit;font-weight:650;border:1px solid #71989a;background:#173e46;color:white;padding:8px 12px;border-radius:7px;cursor:pointer}.viewer-media{position:relative;height:min(72dvh,800px);display:grid;place-items:center;overflow:hidden;background:#030e12}.viewer-media img{height:min(75vw,54dvh);aspect-ratio:4/3;object-fit:contain;transform:rotate(90deg)}.viewer-content:fullscreen{background:#061c23;color:white;border:0;border-radius:0;width:100%;max-width:none;height:100%;max-height:none}.viewer-content:fullscreen .viewer-media{height:calc(100dvh - 68px)}.viewer-content:fullscreen .viewer-media img{height:min(95vw,70dvh)}@media(max-width:500px){.viewer-media{height:65dvh}.viewer-media img{height:min(85vw,48dvh)}}
 .camera-viewer.expanded{position:fixed;inset:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}.camera-viewer.expanded .viewer-content,.viewer-content:fullscreen{display:flex;flex-direction:column;width:100%;height:100%}.camera-viewer.expanded .viewer-media,.viewer-content:fullscreen .viewer-media{flex:1;height:auto;min-height:0}.camera-viewer.expanded .viewer-media img,.viewer-content:fullscreen .viewer-media img{height:min(96vw,calc((100dvh - 82px) * .75));max-width:none}
+.photo{display:flex;justify-content:center;background:#102f34}
+.photo img{min-width:0;object-fit:contain}
+.photo{color:white}
+.credit{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+.card .credit a{display:inline;font-size:inherit;margin:0;text-decoration:underline}
 </style></head><body>
 <header><nav><a class="brand" href="#home"><img src="./logo.png" alt=""><span>Mid-Michigan<br>Fish Rescue</span></a><div class="links"><a href="#adopt">Adopt</a><a href="#upcoming">Upcoming</a><a href="#cameras">Live cams</a><a href="#news">News</a><a href="#donate">Donate</a><a href="#contact">Contact</a></div></nav></header>
 <main id="home"><section class="hero"><div><div class="eyebrow">Beaverton, Michigan · Family-run rescue</div><h1>A second chance for aquarium fish.</h1><p>Discover our adoptable fish, see who is coming into the rescue, and watch our tanks live.</p><a class="button" href="#adopt">Meet the fish</a><a class="button outline" href="#contact">Need to surrender fish?</a></div><img src="./logo.png" alt="Mid-Michigan Fish Rescue logo"></section>
@@ -23,7 +28,180 @@ document.querySelector('[data-twitch-player]').src='https://player.twitch.tv/?ch
 const backend='https://midmichiganfishrescue.bubbly-swan-2877.chatgpt.site';
 const page='https://www.facebook.com/profile.php?id=61596198914635';let data=null;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-function render(){if(!data)return;const q=document.querySelector('#search').value.toLowerCase(),grid=document.querySelector('#adoption');grid.replaceChildren();const list=data.adoption.filter(x=>x.name.toLowerCase().includes(q));document.querySelector('#count').textContent=data.adoption.reduce((n,x)=>n+x.quantity,0)+' animals listed';for(const x of list){const card=el('article',undefined,'card'),photo=el('div',undefined,'photo'),img=el('img');img.src=x.photo?backend+'/photo/'+x.id:'./logo.png';img.alt=x.photo?x.name+' rescue photo':'Rescue logo';img.loading='lazy';if(!x.photo)img.className='logo';photo.append(img);const copy=el('div',undefined,'copy');copy.append(el('h3',x.name),el('p',`${x.quantity} available`,'quantity'),el('p',x.fee||(x.identified?'Contact for adoption details':'Identification pending; fee unavailable'),'fee'));const link=el('a','Ask about this animal ↗');link.href=page;link.target='_blank';link.rel='noopener';copy.append(link);card.append(photo,copy);grid.append(card)}if(!list.length)grid.append(el('p','No matching listings.','sub'));for(const key of ['quarantine','incoming']){const box=document.querySelector('#'+key);box.replaceChildren();for(const x of data[key])box.append(el('span',x.name+' · '+(key==='quarantine'?`${x.quantity} in quarantine`:x.expected+(x.date?' · expected '+x.date:'')),'pill'));if(!data[key].length)box.append(el('p','No current records.','sub'));}document.querySelector('#updated').textContent='Inventory refreshed '+new Date(data.updated).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · Availability subject to confirmation.';}
+const references={
+  "common goldfish":"gold",
+  "cherry barb":"cherry",
+  "danio":"danio",
+  "silver dollar fish":"silver",
+  "pearl gourami (likely)":"pearl",
+  "jewel cichlid":"jewel",
+  "guppy-type livebearer (id pending)":"guppy",
+  "red phantom tetra":"red",
+  "albino bristlenose pleco": "pleco",
+  "blood parrot cichlid": "parrot",
+  "channel catfish (ictalurus punctatus)": "channel",
+  "endler's guppy (poecilia wingei)": "endler",
+  "fancy guppy": "fancy",
+  "guppy (poecilia reticulata)": "guppy",
+  "juvenile guppy–endler hybrids": "guppy endler",
+  "longfin black skirt tetra": "black",
+  "red phantom tetras": "red"
+};
+const savedPhotos={
+  "35": "Cherry barb",
+  "1": "Common Goldfish",
+  "36": "Danio",
+  "13": "Guppy-type livebearer (ID pending)",
+  "16": "Jewel cichlid",
+  "68": "Pearl gourami (likely)",
+  "32": "Possible blue acara",
+  "46": "Silver dollar fish"
+};
+const credits={
+  "endler": [
+    "Marrabbio2",
+    "CC BY-SA 3.0",
+    "https://commons.wikimedia.org/wiki/File:Endler_male_1.jpg",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+  ],
+  "channel": [
+    "USFWS Mountain Prairie",
+    "Public domain",
+    "https://commons.wikimedia.org/wiki/File:Channel_Catfish_(Ictalurus_punctatus)_white_background.jpg",
+    ""
+  ],
+  "black": [
+    "Carlosar",
+    "CC BY-SA 3.0",
+    "https://commons.wikimedia.org/wiki/File:Black_tetra_alone.jpg",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+  ],
+  "red": [
+    "harum.koh from Kobe city, Japan",
+    "CC BY-SA 2.0",
+    "https://commons.wikimedia.org/wiki/File:Red_phantom_tetra_(Hyphessobrycon_sweglesi)_(16037457836).jpg",
+    "https://creativecommons.org/licenses/by-sa/2.0"
+  ],
+  "parrot": [
+    "George Chernilevsky",
+    "Public domain",
+    "https://commons.wikimedia.org/wiki/File:Blood_parrot_cichlid_2010_G1.JPG",
+    ""
+  ],
+  "fancy": [
+    "Marrabbio2",
+    "CC BY-SA 3.0",
+    "https://commons.wikimedia.org/wiki/File:Guppy_coppia_gialla.jpg",
+    "https://creativecommons.org/licenses/by-sa/3.0/"
+  ],
+  "guppy": [
+    "Anton Melqkov",
+    "CC BY-SA 4.0 \u00b7 cropped",
+    "https://commons.wikimedia.org/wiki/File:Guppy_-_male_and_female.jpg",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+  ],
+  "pleco": [
+    "Jacek Proszyk",
+    "CC0",
+    "https://commons.wikimedia.org/wiki/File:Albino_Ancistrus.jpg",
+    "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  ],
+  "danio": [
+    "Azul",
+    "Copyrighted free use",
+    "https://commons.wikimedia.org/wiki/File:Zebrafisch.jpg",
+    ""
+  ],
+  "jewel": [
+    "Klaus Rudloff",
+    "CC BY-SA 4.0",
+    "https://commons.wikimedia.org/wiki/File:Hemichromis_bimaculatus_A.jpg",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+  ],
+  "pearl": [
+    "\u05e4\u05e2\u05d9\u05dc \u05dc\u05de\u05e2\u05df \u05d6\u05db\u05d5\u05d9\u05d5\u05ea \u05d0\u05d3\u05dd",
+    "CC BY-SA 4.0",
+    "https://commons.wikimedia.org/wiki/File:Pearl_gourami_(cropped).jpg",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+  ],
+  "gold": [
+    "Bjwebb",
+    "Public domain",
+    "https://commons.wikimedia.org/wiki/File:Common_goldfish.JPG",
+    ""
+  ],
+  "silver": [
+    "Greg Hume",
+    "CC BY-SA 4.0",
+    "https://commons.wikimedia.org/wiki/File:Silver_dollar_-_Metynnis_argenteus.jpg",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+  ],
+  "cherry": [
+    "Akino yuugure",
+    "CC BY-SA 3.0 \u00b7 cropped",
+    "https://commons.wikimedia.org/wiki/File:Cherry-barb_female_and_male.jpg",
+    "https://creativecommons.org/licenses/by-sa/3.0/"
+  ]
+};
+function showFish(x,photo,copy){
+  const name=x.name.toLowerCase();
+  const keys=Object.hasOwn(references,name)?references[name].split(' '):[];
+  const saved=savedPhotos[x.id]===x.name;
+  function add(src,alt,onerror){
+    const img=el('img');
+    img.alt=alt;
+    img.loading='lazy';
+    img.onerror=onerror;
+    img.src=src;
+    photo.append(img);
+  }
+  function examples(){
+    photo.replaceChildren();
+    if(!keys.length){
+      photo.textContent='Photo coming soon';
+      return;
+    }
+    const note=el('div',undefined,'credit');
+    const label=keys.length>1?'Parent examples · Guppy and Endler':({
+      pleco:'Albino bristlenose example',
+      danio:'Zebra danio example · Color may differ',
+      pearl:'Possible ID · Pearl gourami example',
+      guppy:x.id===13?'Guppy example · ID pending':'Guppy example',
+      black:'Black skirt example · Fin length may differ'
+    }[keys[0]]||'Species example');
+    note.append(el('strong',label));
+    for(const key of keys){
+      add('./fish/'+key+'.jpg',keys.length>1?key+' parent example':label+' for '+x.name,()=>{photo.textContent='Photo unavailable'});
+      const [author,license,url,terms]=credits[key];
+      const row=el('div'),source=el('a',author);
+      source.href=url;
+      row.append(source,' · ');
+      if(terms){
+        const a=el('a',license);
+        a.href=terms;
+        row.append(a);
+      }else row.append(license);
+      note.append(row);
+    }
+    if(saved){
+      const original=el('a','View rescue photo');
+      original.href=x.photo?backend+'/photo/'+x.id:'./fish/'+x.id+'.jpg';
+      original.target='_blank';
+      original.rel='noopener';
+      note.append(original);
+    }
+    copy.append(note);
+  }
+  function fallback(){
+    photo.replaceChildren();
+    if(saved)add('./fish/'+x.id+'.jpg',x.name+' rescue photo',examples);
+    else examples();
+  }
+  if(saved && keys.length)examples();
+  else if(x.photo)add(backend+'/photo/'+x.id,x.name+' rescue photo',fallback);
+  else fallback();
+}
+function render(){if(!data)return;const q=document.querySelector('#search').value.toLowerCase(),grid=document.querySelector('#adoption');grid.replaceChildren();const list=data.adoption.filter(x=>x.name.toLowerCase().includes(q));document.querySelector('#count').textContent=data.adoption.reduce((n,x)=>n+x.quantity,0)+' animals listed';for(const x of list){const card=el('article',undefined,'card'),photo=el('div',undefined,'photo');const copy=el('div',undefined,'copy');copy.append(el('h3',x.name),el('p',`${x.quantity} available`,'quantity'),el('p',x.fee||(x.identified?'Contact for adoption details':'Identification pending; fee unavailable'),'fee'));const link=el('a','Ask about this animal ↗');link.href=page;link.target='_blank';link.rel='noopener';copy.append(link);showFish(x,photo,copy);card.append(photo,copy);grid.append(card)}if(!list.length)grid.append(el('p','No matching listings.','sub'));for(const key of ['quarantine','incoming']){const box=document.querySelector('#'+key);box.replaceChildren();for(const x of data[key])box.append(el('span',x.name+' · '+(key==='quarantine'?`${x.quantity} in quarantine`:x.expected+(x.date?' · expected '+x.date:'')),'pill'));if(!data[key].length)box.append(el('p','No current records.','sub'));}document.querySelector('#updated').textContent='Inventory refreshed '+new Date(data.updated).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · Availability subject to confirmation.';}
 const adoptionSnapshot={"updated":"2026-12-30T16:00:02.078920+00:00","adoption":[{"id":37,"name":"Albino bristlenose pleco","quantity":2,"identified":true,"fee":"$8 juvenile or $12 established adult."},{"id":39,"name":"Blood parrot cichlid","quantity":1,"identified":true,"fee":"$15"},{"id":23,"name":"Channel catfish (Ictalurus punctatus)","quantity":1,"identified":true,"fee":null},{"id":24,"name":"Channel catfish (Ictalurus punctatus)","quantity":1,"identified":true,"fee":null},{"id":35,"name":"Cherry barb","quantity":1,"identified":true,"fee":"$2"},{"id":1,"name":"Common Goldfish","quantity":1,"identified":true,"fee":"$3"},{"id":36,"name":"Danio","quantity":1,"identified":true,"fee":null},{"id":2,"name":"Endler's guppy (Poecilia wingei)","quantity":20,"identified":true,"fee":"$4 each or $2 each for 10 or more."},{"id":3,"name":"Fancy Guppy","quantity":20,"identified":true,"fee":"$4 each or $2 each for 10 or more"},{"id":4,"name":"Guppy (Poecilia reticulata)","quantity":10,"identified":true,"fee":"$4 each or $2 each for 10 or more."},{"id":13,"name":"Guppy-type livebearer (ID pending)","quantity":12,"identified":false,"fee":null},{"id":16,"name":"Jewel cichlid","quantity":3,"identified":true,"fee":"$8 each"},{"id":30,"name":"Juvenile guppy–Endler hybrids","quantity":89,"identified":true,"fee":"$20 for 10"},{"id":76,"name":"Juvenile guppy–Endler hybrids","quantity":11,"identified":true,"fee":"$20 for 10"},{"id":44,"name":"Longfin black skirt tetra","quantity":1,"identified":true,"fee":"$3"},{"id":68,"name":"Pearl gourami (likely)","quantity":1,"identified":false,"fee":null},{"id":32,"name":"Possible blue acara","quantity":1,"identified":false,"fee":null},{"id":65,"name":"Red phantom tetras","quantity":14,"identified":true,"fee":"$3 each or $15 for six"},{"id":46,"name":"Silver dollar fish","quantity":2,"identified":true,"fee":"$8 each or $15 for both."}],"quarantine":[],"incoming":[]};
 async function refresh(){
   try {
